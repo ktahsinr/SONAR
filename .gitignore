@@ -10,3 +10,7 @@ __pycache__/
 *.egg-info/
 .ipynb_checkpoints/
 .DS_Store
+
+# S.O.N.A.R. web app
+sonar_app/frontend/node_modules/
+/sonar_data/

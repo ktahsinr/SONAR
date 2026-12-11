@@ -132,6 +132,28 @@ Qwen), trains and evaluates Track C LoRA, builds the comparison table, and
 leaves `results/` (checkpoints, exported TorchScript model, metrics, plots)
 in `/kaggle/working`.
 
+## S.O.N.A.R. web app (research prototype — NOT for diagnostic use)
+
+`sonar_app/` serves the Track C pipeline (Qwen2.5-VL-7B, 4-bit NF4 + LoRA) as a
+clinical-workstation-style web app: FastAPI backend + built React frontend
+(committed `sonar_app/frontend/dist/`, so Kaggle needs no Node) in one process,
+one port. Uploads go through a single-worker GPU queue; per image it returns
+the predicted organ and finding (normal vs anomaly) plus the raw model output
+and a "model score" from real token probabilities. Doctor confirmations and
+corrections are stored separately from the model output (SQLite + files under
+`/kaggle/working/sonar_data`). Every API call requires the access token printed
+at launch.
+
+- **Kaggle:** run `notebooks/sonar_app_kaggle.ipynb` (GPU + internet on, the
+  finished benchmark output attached as an input — it auto-finds the Task 1
+  organ adapter, `artifacts/classes.json`, and the optional Task 2a finding
+  adapter). It prints a cloudflared quick-tunnel URL plus the token.
+- **Local development (no GPU):**
+  `SONAR_MOCK=1 python -m sonar_app` → fake predictions on
+  http://localhost:8000 (token printed at startup). Frontend dev loop:
+  `cd sonar_app/frontend && npm install && npm run dev`; rebuild the committed
+  bundle with `npm run build`.
+
 ## Still-image prediction (manual checking — NOT a live tool)
 
 ```bash
